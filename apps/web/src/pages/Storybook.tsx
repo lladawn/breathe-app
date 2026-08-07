@@ -18,6 +18,7 @@ import {
   BookPage,
 } from "../utils/book";
 import BookLeaf from "../components/BookLeaf";
+import { useSwipe } from "../hooks/useSwipe";
 import ChapterNavMenu from "../components/ChapterNavMenu";
 import LottieAnimation from "../components/LottieAnimation";
 import fallingLeaves from "../assets/animations/falling-leaves.json";
@@ -132,6 +133,8 @@ function PersonalBook({ pages: initialPages, navigate, scrollTop }: any) {
     setIdx(target);
   };
 
+  const swipe = useSwipe(() => go(1), () => go(-1));
+
   const page = pages[idx];
   if (!page) return null;
 
@@ -194,7 +197,7 @@ function PersonalBook({ pages: initialPages, navigate, scrollTop }: any) {
         {begun ? ` · ${begun}` : ""}
       </p>
 
-      <div className="w-full flex justify-center" style={{ perspective: 1500 }}>
+      <div className="w-full flex justify-center" style={{ perspective: 1500 }} {...swipe}>
           <motion.div
             key={page.id}
             custom={dir.current}
@@ -275,6 +278,8 @@ function Prologue({ navigate, scrollTop }: any) {
     goTo(0, -1);
   };
 
+  const swipe = useSwipe(next, back);
+
   const footer = (
     <div className="flex flex-col gap-4">
       <div className="text-center">
@@ -311,7 +316,7 @@ function Prologue({ navigate, scrollTop }: any) {
         )}
       </div>
 
-      <div className="w-full flex justify-center" style={{ perspective: 1500 }}>
+      <div className="w-full flex justify-center" style={{ perspective: 1500 }} {...swipe}>
           <motion.div
             key={chapter.id}
             custom={dir.current}

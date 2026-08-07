@@ -259,41 +259,54 @@ const ReflectChatPage = () => {
       {/* Conditional Content */}
       {hasStarted ? (
         <>
-          {/* Chat Container */}
-          <div className="flex-1 flex flex-col border rounded-lg bg-white shadow-sm overflow-hidden">
+          {/* Chat Container — a quiet conversation on paper */}
+          <LottieAnimation animation={reflecting} opacity={0.16} scale={1} zIndex={-1} />
+          <div className="flex-1 flex flex-col rounded-2xl bg-[#fdfbf5] border border-[#e9e0cd] shadow-[0_12px_34px_-20px_rgba(60,50,35,0.35)] overflow-hidden">
             {/* Scrollable Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 max-h-[45vh]">
-              {messages.map((msg, idx) => (
-                <div
-                  key={idx}
-                  className={`max-w-[75%] px-4 py-2 rounded-xl text-sm whitespace-pre-line ${msg.role === "user"
-                    ? "bg-[#ece8e1] ml-auto text-right"
-                    : "bg-white text-left"
-                    }`}
-                >
-                  {msg.content}
-                </div>
-              ))}
+            <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5 max-h-[46vh] scrollbar-hide">
+              {messages.map((msg, idx) =>
+                msg.role === "user" ? (
+                  <div
+                    key={idx}
+                    className="max-w-[78%] ml-auto rounded-2xl rounded-br-md bg-[#efe9dc] text-[#3c3a37] px-4 py-2.5 text-[0.95rem] leading-relaxed whitespace-pre-line shadow-sm"
+                  >
+                    {msg.content}
+                  </div>
+                ) : (
+                  <div
+                    key={idx}
+                    className="max-w-[88%] mr-auto font-serif italic text-[1.05rem] leading-[1.75] text-[#4a463f] whitespace-pre-line"
+                  >
+                    {msg.content}
+                  </div>
+                )
+              )}
               {loading && (
-                <div className="text-sm text-gray-400 italic">
-                  AI is reflecting…
+                <div className="flex items-center gap-1.5 pl-1" aria-label="reflecting">
+                  {[0, 200, 400].map((d) => (
+                    <span
+                      key={d}
+                      className="w-1.5 h-1.5 rounded-full bg-[#c9bfa8] animate-pulse"
+                      style={{ animationDelay: `${d}ms` }}
+                    />
+                  ))}
                 </div>
               )}
               <div ref={endRef} />
             </div>
 
             {/* Input Field */}
-            <div className="flex flex-col border-t p-4 bg-[#f9f7f3]">
+            <div className="flex flex-col border-t border-[#eee5d3] px-4 py-3 bg-[#f8f5ee]">
               <div className="flex gap-2 items-center">
                 <input
                   type="text"
-                  placeholder="Keep sharing here, softly..."
+                  placeholder="Keep sharing here, softly…"
                   value={input}
                   onChange={(e) => handleInputChange(e)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !loading) handleSend();
                   }}
-                  className="flex-1 border px-4 py-2 rounded"
+                  className="flex-1 bg-white/70 border border-[#e4dcc9] px-4 py-2.5 rounded-full text-[0.95rem] focus:outline-none focus:ring-2 focus:ring-[#e0d6bf] transition"
                 />
                 {dictation.supported && (
                   <MicButton
@@ -305,11 +318,10 @@ const ReflectChatPage = () => {
                 <button
                   onClick={handleSend}
                   disabled={loading}
-                  className="bg-[#ece8e1] px-4 py-2 rounded shadow-sm hover:shadow"
+                  className="bg-[#3c3a37] text-[#f8f4ef] px-5 py-2.5 rounded-full text-sm font-medium hover:bg-[#2e2c2a] transition shadow-sm disabled:opacity-40"
                 >
                   Reflect
                 </button>
-                <LottieAnimation animation={reflecting} opacity={0.2} scale={1} />
               </div>
               <DictationStatus
                 recording={dictation.recording}
@@ -321,12 +333,13 @@ const ReflectChatPage = () => {
         </>
       ) : (
         // Welcome Section
-        <div className="flex-1 flex flex-col items-center justify-center space-y-6 py-8">
-          <div className="text-center text-gray-600 italic text-lg max-w-md">
+        <div className="flex-1 flex flex-col items-center justify-center space-y-7 py-10">
+          <LottieAnimation animation={reflect} opacity={0.22} zIndex={-1} />
+          <div className="text-center font-serif text-2xl sm:text-3xl text-[#3c3a37] max-w-md leading-snug">
             What happened today?
           </div>
           <div className="w-full max-w-md flex flex-col gap-2">
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex gap-2 items-center">
               <input
                 type="text"
                 placeholder="Tell it what happened today…"
@@ -335,7 +348,7 @@ const ReflectChatPage = () => {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !loading) handleSend();
                 }}
-                className="flex-1 border px-4 py-2 rounded text-base focus:outline-none focus:ring-2 focus:ring-[#d4cec5] transition"
+                className="flex-1 bg-white/70 border border-[#e4dcc9] px-5 py-3 rounded-full text-base focus:outline-none focus:ring-2 focus:ring-[#e0d6bf] transition"
               />
               {dictation.supported && (
                 <MicButton
@@ -347,7 +360,7 @@ const ReflectChatPage = () => {
               <button
                 onClick={handleSend}
                 disabled={loading}
-                className="bg-[#ece8e1] px-4 py-2 rounded shadow-sm hover:shadow text-base transition"
+                className="bg-[#3c3a37] text-[#f8f4ef] px-5 py-3 rounded-full text-base font-medium hover:bg-[#2e2c2a] transition shadow-sm disabled:opacity-40"
               >
                 Reflect
               </button>
@@ -358,7 +371,6 @@ const ReflectChatPage = () => {
               error={dictation.error}
             />
           </div>
-          <LottieAnimation animation={reflect} opacity={0.3} />
         </div>
       )}
 

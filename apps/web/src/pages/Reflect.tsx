@@ -32,6 +32,16 @@ const MicButton = ({ recording, transcribing, onClick }) => (
   </button>
 );
 
+const ChipButton = ({ onClick, disabled = false, children }) => (
+  <button
+    onClick={onClick}
+    disabled={disabled}
+    className="px-3.5 py-1.5 text-xs rounded-full border border-[#e2d8c5] bg-[#faf7f0] text-[#6e6861] hover:bg-[#f2ede2] hover:text-[#3c3a37] shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+  >
+    {children}
+  </button>
+);
+
 const DictationStatus = ({ recording, transcribing, error }) => {
   if (error) return <p className="text-xs text-[#b06a5f] mt-1">{error}</p>;
   if (transcribing) return <p className="text-xs text-[#8c8371] italic mt-1">Listening back…</p>;
@@ -212,48 +222,9 @@ const ReflectChatPage = () => {
 
   return (
     <div className="flex flex-col max-w-2xl mx-auto px-2">
-      {/* Top Buttons */}
-      <div className="flex flex-col justify-between items-center mb-4 flex-wrap gap-4">
-        <ReflectHeading />
-        {hasStarted && (
-          <div className="flex gap-2 mt-2">
-            <button
-              onClick={handleSaveReflection}
-              disabled={saving}
-              // className={`px-1 py-1 text-sm rounded-lg border border-[#ddd] bg-white text-gray-600 hover:bg-[#f9f7f3] shadow-sm transition ${saving ? "opacity-50 cursor-not-allowed" : ""
-              //   }`}
-              className={`px-2 py-1.5 text-sm rounded-md 
-                border border-[#dcd6cd] bg-[#f9f7f3] 
-                text-[#3c3a37] hover:bg-[#f0ece6] shadow-sm transition
-                ${saving ? "opacity-50 cursor-not-allowed" : ""}
-                `}
-            >
-              {saving ? "Binding the page..." : "📖 Add this to my book"}
-            </button>
-            <button
-              onClick={handleStartFresh}
-              // className="px-1 py-1 text-sm rounded-lg border border-[#ddd] bg-white text-gray-600 hover:bg-[#f9f7f3] shadow-sm transition"
-              className={`px-2 py-1.5 text-sm rounded-md 
-                border border-[#dcd6cd] bg-[#f9f7f3] 
-                text-[#3c3a37] hover:bg-[#f0ece6] shadow-sm transition
-                `}
-            >
-              🔄 Begin again, gently
-            </button>
-            <button
-              onClick={handleShareWithPeers}
-              disabled={loadingMetadata}
-              // className="px-1 py-1 text-sm rounded-lg border border-[#ddd] bg-white text-gray-600 hover:bg-[#f9f7f3] shadow-sm transition"
-              className={`px-2 py-1.5 text-sm rounded-md 
-                border border-[#dcd6cd] bg-[#f9f7f3] 
-                text-[#3c3a37] hover:bg-[#f0ece6] shadow-sm transition
-                `}
-            // ${bounceIndex === 1 ? "animate-breathe" : ""}
-            >
-              {loadingMetadata ? "Loading metadata..." : "🤝 Offer this to someone"}
-            </button>
-          </div>
-        )}
+      {/* Heading — loud in the empty state, quiet once you're writing */}
+      <div className="flex flex-col items-center mb-4">
+        <ReflectHeading compact={hasStarted} showQuote={!hasStarted} />
       </div>
 
       {/* Conditional Content */}
@@ -275,9 +246,23 @@ const ReflectChatPage = () => {
                 ) : (
                   <div
                     key={idx}
-                    className="max-w-[88%] mr-auto font-serif italic text-[1.05rem] leading-[1.75] text-[#4a463f] whitespace-pre-line"
+                    className="max-w-[88%] mr-auto border-l-2 border-[#ddd0b3] pl-4 font-serif italic text-[1.05rem] leading-[1.75] text-[#4a463f]"
                   >
-                    {msg.content}
+                    {msg.content
+                      .split("\n")
+                      .filter((line) => line.trim() !== "")
+                      .map((line, i) => {
+                        const isNewest = idx === messages.length - 1;
+                        return (
+                          <p
+                            key={i}
+                            className={`${i > 0 ? "mt-2" : ""} ${isNewest ? "animate-fade-in" : ""}`}
+                            style={isNewest ? { animationDelay: `${i * 0.45}s`, animationFillMode: "both" } : undefined}
+                          >
+                            {line}
+                          </p>
+                        );
+                      })}
                   </div>
                 )
               )}
@@ -329,6 +314,17 @@ const ReflectChatPage = () => {
                 error={dictation.error}
               />
             </div>
+          </div>
+
+          {/* Quiet actions, resting below the conversation */}
+          <div className="flex justify-center flex-wrap gap-2 mt-4">
+            <ChipButton onClick={handleSaveReflection} disabled={saving}>
+              {saving ? "Binding the page…" : "📖 Add to my book"}
+            </ChipButton>
+            <ChipButton onClick={handleStartFresh}>🔄 Begin again</ChipButton>
+            <ChipButton onClick={handleShareWithPeers} disabled={loadingMetadata}>
+              {loadingMetadata ? "Preparing…" : "🤝 Offer to someone"}
+            </ChipButton>
           </div>
         </>
       ) : (

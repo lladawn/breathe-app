@@ -10,7 +10,6 @@ import MainLayout from "./layouts/MainLayout.js";
 // import { BreatheLandingPage } from "./pages/OldLandingPage.js";
 // import LottieAnimation from "./components/LottieAnimation.js";
 import Reflect from "./pages/Reflect";
-import ArchivePage from "./pages/Archive.js";
 import ConnectSoonPage from "./pages/ConnectComingSoon.js";
 import SaveNotePage from "./pages/SaveNote.js";
 import HeartPage from "./pages/HeartPage.js";
@@ -50,7 +49,8 @@ export default function App() {
 
           {/* All features 👇 */}
           <Route path="/reflect" element={<Reflect />} />
-          <Route path="/archive" element={<ArchivePage />} />
+          {/* Archive folded into the book — keep the path alive for old links */}
+          <Route path="/archive" element={<Navigate to="/storybook" replace />} />
           <Route path="/connect-soon" element={<ConnectSoonPage />} />
           <Route path="/connect" element={<ConnectPage />} />
           <Route path="/saveanote" element={<SaveNotePage />} />

@@ -14,6 +14,30 @@ import { createReflection } from "../functions/api";
 import ShareReflectionModal from "../components/ShareReflectionModal";
 import { reflectSystemPrompt } from "../utils/openAiPrompt";
 import { trackAction } from "../utils/umami";
+import { useDictation } from "../hooks/useDictation";
+
+const MicButton = ({ recording, transcribing, onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={transcribing}
+    aria-label={recording ? "Stop recording" : "Speak your reflection"}
+    title={recording ? "Tap to stop" : "Speak your reflection"}
+    className={`px-3 py-2 rounded shadow-sm transition text-lg ${recording
+      ? "bg-[#f3d9d4] animate-pulse"
+      : "bg-[#ece8e1] hover:shadow"
+      } ${transcribing ? "opacity-60 cursor-wait" : ""}`}
+  >
+    {transcribing ? "…" : recording ? "⏺" : "🎙️"}
+  </button>
+);
+
+const DictationStatus = ({ recording, transcribing, error }) => {
+  if (error) return <p className="text-xs text-[#b06a5f] mt-1">{error}</p>;
+  if (transcribing) return <p className="text-xs text-[#8c8371] italic mt-1">Listening back…</p>;
+  if (recording) return <p className="text-xs text-[#8c8371] italic mt-1">Recording… tap ⏺ when you're done.</p>;
+  return null;
+};
 
 const ReflectChatPage = () => {
   const navigate = useNavigate();
@@ -25,7 +49,7 @@ const ReflectChatPage = () => {
       JSON.parse(localStorage.getItem("breatheChatHistory")) || [
         {
           role: "assistant",
-          content: "Let's open up...",
+          content: "What happened today?",
         },
       ]
     );
@@ -47,6 +71,12 @@ const ReflectChatPage = () => {
   const [bounceIndex, setBounceIndex] = useState(null);
 
   const endRef = useRef(null);
+
+  const dictation = useDictation((text) => {
+    trackAction("Reflect - Voice transcript added");
+    setHasTyped(true);
+    setInput((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
+  });
 
   useEffect(() => {
     localStorage.setItem("breatheChatHistory", JSON.stringify(messages));
@@ -97,7 +127,7 @@ const ReflectChatPage = () => {
     const freshStart = [
       {
         role: "assistant",
-        content: "Let's open up...",
+        content: "What happened today?",
       },
     ];
     setMessages(freshStart);
@@ -125,11 +155,11 @@ const ReflectChatPage = () => {
     const updated = [newSummary, ...stored];
     localStorage.setItem("breatheArchive", JSON.stringify(updated));
 
-    // alert(
-    //   "Your reflection is safely held 🌿 You’ll find it resting in the archive."
-    // );
+    // Open the book to the page we just wrote (newest = last leaf).
+    localStorage.setItem("breatheBookPage", String(updated.length - 1));
+
     setSaving(false);
-    navigate("/archive");
+    navigate("/storybook");
   };
 
   const handleShareWithPeers = async () => {
@@ -198,7 +228,7 @@ const ReflectChatPage = () => {
                 ${saving ? "opacity-50 cursor-not-allowed" : ""}
                 `}
             >
-              {saving ? "Saving..." : "💾 Keep this with me"}
+              {saving ? "Binding the page..." : "📖 Add this to my book"}
             </button>
             <button
               onClick={handleStartFresh}
@@ -253,25 +283,39 @@ const ReflectChatPage = () => {
             </div>
 
             {/* Input Field */}
-            <div className="flex gap-2 border-t p-4 bg-[#f9f7f3]">
-              <input
-                type="text"
-                placeholder="Keep sharing here, softly..."
-                value={input}
-                onChange={(e) => handleInputChange(e)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !loading) handleSend();
-                }}
-                className="flex-1 border px-4 py-2 rounded"
+            <div className="flex flex-col border-t p-4 bg-[#f9f7f3]">
+              <div className="flex gap-2 items-center">
+                <input
+                  type="text"
+                  placeholder="Keep sharing here, softly..."
+                  value={input}
+                  onChange={(e) => handleInputChange(e)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !loading) handleSend();
+                  }}
+                  className="flex-1 border px-4 py-2 rounded"
+                />
+                {dictation.supported && (
+                  <MicButton
+                    recording={dictation.recording}
+                    transcribing={dictation.transcribing}
+                    onClick={dictation.toggle}
+                  />
+                )}
+                <button
+                  onClick={handleSend}
+                  disabled={loading}
+                  className="bg-[#ece8e1] px-4 py-2 rounded shadow-sm hover:shadow"
+                >
+                  Reflect
+                </button>
+                <LottieAnimation animation={reflecting} opacity={0.2} scale={1} />
+              </div>
+              <DictationStatus
+                recording={dictation.recording}
+                transcribing={dictation.transcribing}
+                error={dictation.error}
               />
-              <button
-                onClick={handleSend}
-                disabled={loading}
-                className="bg-[#ece8e1] px-4 py-2 rounded shadow-sm hover:shadow"
-              >
-                Reflect
-              </button>
-              <LottieAnimation animation={reflecting} opacity={0.2} scale={1} />
             </div>
           </div>
         </>
@@ -279,26 +323,40 @@ const ReflectChatPage = () => {
         // Welcome Section
         <div className="flex-1 flex flex-col items-center justify-center space-y-6 py-8">
           <div className="text-center text-gray-600 italic text-lg max-w-md">
-            Let's open up...
+            What happened today?
           </div>
-          <div className="w-full max-w-md flex flex-col sm:flex-row gap-2">
-            <input
-              type="text"
-              placeholder="Share your first thought..."
-              value={input}
-              onChange={(e) => handleInputChange(e)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !loading) handleSend();
-              }}
-              className="flex-1 border px-4 py-2 rounded text-base focus:outline-none focus:ring-2 focus:ring-[#d4cec5] transition"
+          <div className="w-full max-w-md flex flex-col gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                placeholder="Tell it what happened today…"
+                value={input}
+                onChange={(e) => handleInputChange(e)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !loading) handleSend();
+                }}
+                className="flex-1 border px-4 py-2 rounded text-base focus:outline-none focus:ring-2 focus:ring-[#d4cec5] transition"
+              />
+              {dictation.supported && (
+                <MicButton
+                  recording={dictation.recording}
+                  transcribing={dictation.transcribing}
+                  onClick={dictation.toggle}
+                />
+              )}
+              <button
+                onClick={handleSend}
+                disabled={loading}
+                className="bg-[#ece8e1] px-4 py-2 rounded shadow-sm hover:shadow text-base transition"
+              >
+                Reflect
+              </button>
+            </div>
+            <DictationStatus
+              recording={dictation.recording}
+              transcribing={dictation.transcribing}
+              error={dictation.error}
             />
-            <button
-              onClick={handleSend}
-              disabled={loading}
-              className="bg-[#ece8e1] px-4 py-2 rounded shadow-sm hover:shadow text-base transition"
-            >
-              Reflect
-            </button>
           </div>
           <LottieAnimation animation={reflect} opacity={0.3} />
         </div>
@@ -308,12 +366,12 @@ const ReflectChatPage = () => {
       <div className="mt-6 flex justify-center">
         <button
           onClick={() => {
-            trackAction("Reflect - Back to Story");
+            trackAction("Reflect - Back to Book");
             navigate("/storybook");
           }}
           className="bg-[#f1ece4] hover:bg-[#e7e2db] text-[#3c3a37] font-medium px-6 py-2 rounded-md transition shadow-sm hover:shadow-md"
         >
-          👈 Take me back to the story
+          👈 Back to my book
         </button>
       </div>
 

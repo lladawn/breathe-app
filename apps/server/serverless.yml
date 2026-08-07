@@ -17,6 +17,9 @@ provider:
     STREAM_API_KEY: ${env:STREAM_API_KEY}
     STREAM_SECRET: ${env:STREAM_SECRET}
     OPENAI_API_KEY: ${env:OPENAI_API_KEY}
+    SARVAM_API_KEY: ${env:SARVAM_API_KEY, ''}
+    SARVAM_STT_MODEL: ${env:SARVAM_STT_MODEL, 'saaras:v3'}
+    SARVAM_STT_MODE: ${env:SARVAM_STT_MODE, 'codemix'}
   # remove dynamo db for now
   # iamRoleStatements:
   #   - Effect: "Allow"
@@ -115,6 +118,13 @@ functions:
     events:
       - http:
           path: ai/reflection
+          method: post
+          cors: true
+  transcribeReflection:
+    handler: src/handlers/transcribeReflection.handler
+    events:
+      - http:
+          path: ai/transcribe
           method: post
           cors: true
 

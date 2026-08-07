@@ -35,6 +35,28 @@ export const generateReflectionAi = async (
   }
 };
 /**
+ * Transcribe a spoken reflection via the backend (Sarvam STT).
+ * `audio` is a base64 string or data URL; returns the transcript text.
+ */
+export const transcribeReflection = async (
+  audio: string,
+  mimeType: string,
+  language = "unknown"
+): Promise<string> => {
+  try {
+    const response = await axios.post(
+      `${API_BASE_URL}/ai/transcribe`,
+      { audio, mimeType, language },
+      { headers: { "Content-Type": "application/json" } }
+    );
+    return response.data?.text || "";
+  } catch (error) {
+    console.error("Error transcribing reflection:", error);
+    throw error;
+  }
+};
+
+/**
  * Create a new reflection.
  */
 export const createReflection = async (reflectionData) => {

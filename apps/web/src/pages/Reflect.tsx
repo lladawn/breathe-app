@@ -69,7 +69,7 @@ const ChipButton = ({ onClick, disabled = false, children }) => (
   <button
     onClick={onClick}
     disabled={disabled}
-    className="px-3.5 py-1.5 text-xs rounded-full border border-[#e2d8c5] bg-[#faf7f0] text-[#6e6861] hover:bg-[#f2ede2] hover:text-[#3c3a37] shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs rounded-full border border-[#e2d8c5] bg-[#faf7f0] text-[#6e6861] hover:bg-[#f2ede2] hover:text-[#3c3a37] shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
   >
     {children}
   </button>
@@ -78,8 +78,99 @@ const ChipButton = ({ onClick, disabled = false, children }) => (
 const DictationStatus = ({ recording, transcribing, error }) => {
   if (error) return <p className="text-xs text-[#b06a5f] mt-1">{error}</p>;
   if (transcribing) return <p className="text-xs text-[#8c8371] italic mt-1">Listening back…</p>;
-  if (recording) return <p className="text-xs text-[#8c8371] italic mt-1">Recording… tap ⏺ when you're done.</p>;
+  if (recording) return <p className="text-xs text-[#8c8371] italic mt-1">Recording… tap to stop when you're done.</p>;
   return null;
+};
+
+// ── Small line icons (same rounded style as the mic) ──────────────────────
+const iconProps = {
+  width: 15,
+  height: 15,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+const IconBookmark = () => (
+  <svg {...iconProps}><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+);
+const IconRefresh = () => (
+  <svg {...iconProps}>
+    <polyline points="1 4 1 10 7 10" />
+    <path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10" />
+  </svg>
+);
+const IconHeart = () => (
+  <svg {...iconProps}><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 1 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z" /></svg>
+);
+const IconBookOpen = () => (
+  <svg {...iconProps}>
+    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+  </svg>
+);
+const SendIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <line x1="12" y1="20" x2="12" y2="5" />
+    <polyline points="6 11 12 5 18 11" />
+  </svg>
+);
+
+// ── Composer: a growing textarea with a tidy toolbar below ────────────────
+const Composer = ({ value, onChange, onSend, loading, placeholder, dictation, big = false }: any) => {
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = taRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [value]);
+
+  return (
+    <div className="rounded-2xl border border-[#e4dcc9] bg-white/70 px-3.5 pt-3 pb-2 shadow-sm focus-within:ring-2 focus-within:ring-[#e0d6bf] transition">
+      <textarea
+        ref={taRef}
+        rows={1}
+        value={value}
+        placeholder={placeholder}
+        onChange={onChange}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            if (!loading && value.trim()) onSend();
+          }
+        }}
+        className={`w-full resize-none bg-transparent outline-none placeholder-[#a89f8c] leading-relaxed max-h-40 ${big ? "text-base" : "text-[0.95rem]"}`}
+      />
+      <div className="flex items-center justify-between mt-1.5">
+        {dictation.supported ? (
+          <MicButton
+            recording={dictation.recording}
+            transcribing={dictation.transcribing}
+            onClick={dictation.toggle}
+          />
+        ) : (
+          <span />
+        )}
+        <button
+          onClick={onSend}
+          disabled={loading || !value.trim()}
+          aria-label="Reflect"
+          className="inline-flex items-center gap-1.5 bg-[#3c3a37] text-[#f8f4ef] pl-4 pr-3.5 py-2 rounded-full text-sm font-medium hover:bg-[#2e2c2a] transition shadow-sm disabled:opacity-40"
+        >
+          Reflect <SendIcon />
+        </button>
+      </div>
+      <DictationStatus
+        recording={dictation.recording}
+        transcribing={dictation.transcribing}
+        error={dictation.error}
+      />
+    </div>
+  );
 };
 
 const ReflectChatPage = () => {
@@ -254,9 +345,10 @@ const ReflectChatPage = () => {
   };
 
   return (
-    <div className="flex flex-col max-w-2xl mx-auto px-2">
-      {/* Heading — loud in the empty state, quiet once you're writing */}
-      <div className="flex flex-col items-center mb-4">
+    <div className="flex flex-col w-full max-w-2xl mx-auto px-4 sm:px-5">
+      {/* Heading — loud in the empty state, quiet once you're writing.
+          mt clears the fixed floating-leaf button at top-center. */}
+      <div className="flex flex-col items-center mt-16 sm:mt-10 mb-4">
         <ReflectHeading compact={hasStarted} showQuote={!hasStarted} />
       </div>
 
@@ -314,37 +406,14 @@ const ReflectChatPage = () => {
             </div>
 
             {/* Input Field */}
-            <div className="flex flex-col border-t border-[#eee5d3] px-4 py-3 bg-[#f8f5ee]">
-              <div className="flex gap-2 items-center">
-                <input
-                  type="text"
-                  placeholder="Keep sharing here, softly…"
-                  value={input}
-                  onChange={(e) => handleInputChange(e)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !loading) handleSend();
-                  }}
-                  className="flex-1 bg-white/70 border border-[#e4dcc9] px-4 py-2.5 rounded-full text-[0.95rem] focus:outline-none focus:ring-2 focus:ring-[#e0d6bf] transition"
-                />
-                {dictation.supported && (
-                  <MicButton
-                    recording={dictation.recording}
-                    transcribing={dictation.transcribing}
-                    onClick={dictation.toggle}
-                  />
-                )}
-                <button
-                  onClick={handleSend}
-                  disabled={loading}
-                  className="bg-[#3c3a37] text-[#f8f4ef] px-5 py-2.5 rounded-full text-sm font-medium hover:bg-[#2e2c2a] transition shadow-sm disabled:opacity-40"
-                >
-                  Reflect
-                </button>
-              </div>
-              <DictationStatus
-                recording={dictation.recording}
-                transcribing={dictation.transcribing}
-                error={dictation.error}
+            <div className="border-t border-[#eee5d3] px-3 py-3 bg-[#f8f5ee]">
+              <Composer
+                value={input}
+                onChange={handleInputChange}
+                onSend={handleSend}
+                loading={loading}
+                placeholder="Keep sharing here, softly…"
+                dictation={dictation}
               />
             </div>
           </div>
@@ -352,11 +421,16 @@ const ReflectChatPage = () => {
           {/* Quiet actions, resting below the conversation */}
           <div className="flex justify-center flex-wrap gap-2 mt-4">
             <ChipButton onClick={handleSaveReflection} disabled={saving}>
-              {saving ? "Binding the page…" : "📖 Add to my book"}
+              <IconBookmark />
+              {saving ? "Binding the page…" : "Add to my book"}
             </ChipButton>
-            <ChipButton onClick={handleStartFresh}>🔄 Begin again</ChipButton>
+            <ChipButton onClick={handleStartFresh}>
+              <IconRefresh />
+              Begin again
+            </ChipButton>
             <ChipButton onClick={handleShareWithPeers} disabled={loadingMetadata}>
-              {loadingMetadata ? "Preparing…" : "🤝 Offer to someone"}
+              <IconHeart />
+              {loadingMetadata ? "Preparing…" : "Offer to someone"}
             </ChipButton>
           </div>
         </>
@@ -364,40 +438,21 @@ const ReflectChatPage = () => {
         // Welcome Section
         <div className="flex-1 flex flex-col items-center justify-center space-y-7 py-10">
           <LottieAnimation animation={reflect} opacity={0.22} zIndex={-1} />
-          <div className="text-center font-serif text-2xl sm:text-3xl text-[#3c3a37] max-w-md leading-snug">
+          <h1
+            className="text-center text-[1.9rem] sm:text-4xl text-[#3c3a37] max-w-md leading-tight tracking-[0.01em]"
+            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+          >
             What happened today?
-          </div>
-          <div className="w-full max-w-md flex flex-col gap-2">
-            <div className="flex gap-2 items-center">
-              <input
-                type="text"
-                placeholder="Tell it what happened today…"
-                value={input}
-                onChange={(e) => handleInputChange(e)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !loading) handleSend();
-                }}
-                className="flex-1 bg-white/70 border border-[#e4dcc9] px-5 py-3 rounded-full text-base focus:outline-none focus:ring-2 focus:ring-[#e0d6bf] transition"
-              />
-              {dictation.supported && (
-                <MicButton
-                  recording={dictation.recording}
-                  transcribing={dictation.transcribing}
-                  onClick={dictation.toggle}
-                />
-              )}
-              <button
-                onClick={handleSend}
-                disabled={loading}
-                className="bg-[#3c3a37] text-[#f8f4ef] px-5 py-3 rounded-full text-base font-medium hover:bg-[#2e2c2a] transition shadow-sm disabled:opacity-40"
-              >
-                Reflect
-              </button>
-            </div>
-            <DictationStatus
-              recording={dictation.recording}
-              transcribing={dictation.transcribing}
-              error={dictation.error}
+          </h1>
+          <div className="w-full max-w-md">
+            <Composer
+              big
+              value={input}
+              onChange={handleInputChange}
+              onSend={handleSend}
+              loading={loading}
+              placeholder="Tell it what happened today…"
+              dictation={dictation}
             />
           </div>
         </div>
@@ -410,9 +465,10 @@ const ReflectChatPage = () => {
             trackAction("Reflect - Back to Book");
             navigate("/storybook");
           }}
-          className="bg-[#f1ece4] hover:bg-[#e7e2db] text-[#3c3a37] font-medium px-6 py-2 rounded-md transition shadow-sm hover:shadow-md"
+          className="inline-flex items-center gap-2 bg-[#f1ece4] hover:bg-[#e7e2db] text-[#3c3a37] font-medium px-6 py-2 rounded-full transition shadow-sm hover:shadow-md"
         >
-          👈 Back to my book
+          <IconBookOpen />
+          Back to my book
         </button>
       </div>
 

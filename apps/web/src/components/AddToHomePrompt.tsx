@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Leaf } from "lucide-react";
 // import QRCode from "react-qr-code";
 import BrandedQRCode from "./BrandedQrCode";
 import { trackAction } from "../utils/umami";
@@ -138,7 +139,7 @@ const AddToHomePrompt = () => {
 
                 {isMobile && (
                     <>
-                        <h2 className="text-xl font-semibold mb-3">🌿 Pin peace to your pocket</h2>
+                        <h2 className="text-xl font-semibold mb-3 inline-flex items-center gap-2 justify-center"><Leaf size={18} color="#5f8059" strokeWidth={1.9} aria-hidden="true" /> Pin peace to your pocket</h2>
                         <p className="text-sm mb-4">
                             Tap the <strong>Share</strong> button in your browser, then choose <strong>“Add to Home Screen”</strong>.
                         </p>
@@ -156,8 +157,8 @@ const AddToHomePrompt = () => {
                 {isDesktop && (
                     <>
                         {/* <h2 className="text-xl font-semibold mb-3">🌿 Open Breathe on your phone</h2> */}
-                        <h2 className="text-lg sm:text-xl font-semibold mb-3 text-center">
-                            🌿 Carry calm in your palm<br />
+                        <h2 className="text-lg sm:text-xl font-semibold mb-3 inline-flex items-center gap-2 justify-center">
+                            <Leaf size={18} color="#5f8059" strokeWidth={1.9} aria-hidden="true" /> Carry calm in your palm
                         </h2>
                         <h3 className="text sm:text-m font-semibold mb-3 text-center">
                             {/* read <strong className="italic">Breathe</strong> on your phone — like a living book. */}

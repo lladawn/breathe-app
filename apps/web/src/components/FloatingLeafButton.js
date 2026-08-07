@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
+import { Leaf } from "lucide-react";
 
 const FloatingLeafButton = ({ onClick }) => {
   // const [position, setPosition] = useState({ x: 20, y: 20 });
@@ -103,9 +104,10 @@ const FloatingLeafButton = ({ onClick }) => {
     >
       <button
         onClick={onClick}
-        className="w-14 h-14 flex items-center justify-center text-3xl bg-[#f8f5f0]/90 backdrop-blur-md rounded-full shadow-md transition-transform duration-300 ease-out active:scale-95 hover:scale-105 animate-breathing"
+        aria-label="Open menu"
+        className="w-14 h-14 flex items-center justify-center bg-[#f8f5f0]/90 backdrop-blur-md rounded-full shadow-md transition-transform duration-300 ease-out active:scale-95 hover:scale-105 animate-breathing"
       >
-        🌿
+        <Leaf size={26} color="#5f8059" strokeWidth={1.8} aria-hidden="true" />
       </button>
       {/* <button
         onClick={onClick}

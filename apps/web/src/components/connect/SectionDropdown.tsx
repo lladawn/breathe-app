@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useMotionValue } from "framer-motion";
+import { List } from "lucide-react";
 import { trackAction } from "../../utils/umami";
 
 const sections = [
@@ -92,9 +93,10 @@ const SectionDropdown = ({ currentSection }: { currentSection: string }) => {
                         trackAction("Connect - Section Menu Clicked");
                         setMenuOpen(!menuOpen)
                     }}
+                    aria-label="Open Connect sections"
                     className="bg-[#ece8e1] rounded-r-full px-3 py-2 shadow hover:bg-[#e4dfd8] transition"
                 >
-                    ☰
+                    <List size={18} color="#6e6861" strokeWidth={1.9} aria-hidden="true" />
                 </button>
             </motion.div>
 

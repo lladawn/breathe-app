@@ -52,28 +52,31 @@ export function deleteBookPage(pageIndex: number): BookPage[] {
   return getBookPages();
 }
 
-/** A gentle, human date for the top of a page — "Tuesday, April 12". */
+/** A gentle, human date for the top of a page — "Tuesday, April 12"
+ *  (with the year appended only when it isn't the current year). */
 export function formatFolio(iso: string): string {
   if (!iso) return "";
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "";
-  return d.toLocaleDateString(undefined, {
+  const opts: Intl.DateTimeFormatOptions = {
     weekday: "long",
     month: "long",
     day: "numeric",
-  });
+  };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+  return d.toLocaleDateString(undefined, opts);
 }
 
-/** A short label for when the book began — "begun April 12". */
+/** A short label for when the book began — "begun April 12"
+ *  (or "begun April 12, 2024" if the book started in an earlier year). */
 export function formatBegun(pages: BookPage[]): string {
   const first = pages[0];
   if (!first?.date) return "";
   const d = new Date(first.date);
   if (isNaN(d.getTime())) return "";
-  return `begun ${d.toLocaleDateString(undefined, {
-    month: "long",
-    day: "numeric",
-  })}`;
+  const opts: Intl.DateTimeFormatOptions = { month: "long", day: "numeric" };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+  return `begun ${d.toLocaleDateString(undefined, opts)}`;
 }
 
 /** Download a single page as a plain-text keepsake. */

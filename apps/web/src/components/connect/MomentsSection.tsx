@@ -1,12 +1,7 @@
 import { getApproxTimeAgo } from "../../utils";
+import { AppIcon } from "../../utils/appIcons";
 
 const getDisplayMessage = (moment) => {
-    const emojis = {
-        warmth: "💛",
-        relate: "🤝",
-        default: "🌿"
-    };
-
     const actions = {
         sent: {
             warmth: "You sent warmth",
@@ -20,11 +15,10 @@ const getDisplayMessage = (moment) => {
         }
     };
 
-    const emoji = emojis[moment.type] || emojis.default;
     const verb = actions[moment.direction]?.[moment.type] || actions[moment.direction]?.default || "";
     const message = moment.message ? `: “${moment.message}”` : ".";
 
-    return `${emoji} ${verb}${message}`;
+    return `${verb}${message}`;
 };
 
 const MomentsSection = ({ moments, loadingMoments }) => {
@@ -35,8 +29,8 @@ const MomentsSection = ({ moments, loadingMoments }) => {
             flex flex-col items-center"
         >
             <h2 className="text-2xl font-semibold mb-4 text-center">Moments</h2>
-            <p className="italic text-sm text-center text-[#6e6861] mb-4">
-                “A moment shared can't be undone, or wiped out, only fades or embraces with time.” 🌱
+            <p className="italic text-sm text-center text-[#6e6861] mb-4 inline-flex items-center gap-1.5">
+                “A moment shared can't be undone, or wiped out, only fades or embraces with time.” <AppIcon name="breaths" size={14} />
             </p>
 
             <div className="flex flex-col gap-0">
@@ -55,7 +49,10 @@ const MomentsSection = ({ moments, loadingMoments }) => {
                                 key={moment._id}
                                 className="bg-[#fff9f3] rounded-2xl p-6 shadow-md border border-[#e4dfd8] hover:shadow-lg transition min-w-[320px] mb-5"
                             >
-                                <p className="text-base leading-relaxed text-center mb-2">{message}</p>
+                                <p className="text-base leading-relaxed text-center mb-2 inline-flex items-center gap-2">
+                                    <AppIcon name={moment.type === "warmth" ? "warmth" : moment.type === "relate" ? "offer" : "breaths"} size={18} />
+                                    {message}
+                                </p>
 
                                 {reflectionText && (
                                     <p className="text-sm text-[#5e5a55] italic text-center mb-2">

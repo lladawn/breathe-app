@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import ShareReflectionModal from "../ShareReflectionModal";
 import { trackAction } from "../../utils/umami";
 import { getRandomPastelColor } from "../../utils";
+import { AppIcon } from "../../utils/appIcons";
 
 const YourReflectionsSection = ({
     yourReflections,
@@ -37,8 +38,8 @@ const YourReflectionsSection = ({
             <h2 className="text-2xl font-semibold mb-4 text-center">
                 Your Reflections
             </h2>
-            <p className="italic text-sm text-center text-[#6e6861] mb-4">
-                “What’s said cannot be deleted, like in life—only fades with time.” 🌱
+            <p className="italic text-sm text-center text-[#6e6861] mb-4 inline-flex items-center gap-1.5">
+                “What’s said cannot be deleted, like in life—only fades with time.” <AppIcon name="breaths" size={14} />
             </p>
             <button
                 onClick={() => {
@@ -51,9 +52,10 @@ const YourReflectionsSection = ({
                     });
                     setShowRawReflectionModal(true);
                 }}
-                className="mb-4 bg-[#ece8e1] hover:bg-[#e4dfd8] text-[#3c3a37] font-medium text-sm px-4 py-2 rounded-full shadow-sm transition"
+                className="mb-4 inline-flex items-center gap-2 bg-[#ece8e1] hover:bg-[#e4dfd8] text-[#3c3a37] font-medium text-sm px-4 py-2 rounded-full shadow-sm transition"
             >
-                🌿 Share a Raw Reflection
+                <AppIcon name="reflect" size={16} />
+                Share a Raw Reflection
             </button>
 
             <ShareReflectionModal

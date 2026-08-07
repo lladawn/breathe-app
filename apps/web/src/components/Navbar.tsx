@@ -70,11 +70,11 @@ export const MobileNav = ({ menuOpen, setMenuOpen }) => {
             <Link
               to="/storybook"
               onClick={() => {
-                trackAction("Nav - Storybook Clicked");
+                trackAction("Nav - My Book Clicked");
                 setMenuOpen(false);
               }}
             >
-              📖 Storybook
+              📖 My Book
             </Link>
             <Link
               to="/latest-breaths"
@@ -95,15 +95,6 @@ export const MobileNav = ({ menuOpen, setMenuOpen }) => {
               className={`${animate ? "animate-bounce" : ""}`}
             >
               📝 Reflect
-            </Link>
-            <Link
-              to="/archive"
-              onClick={() => {
-                trackAction("Nav - Archive Clicked");
-                setMenuOpen(false);
-              }}
-            >
-              📜 Archive
             </Link>
             <Link
               to="/connect"

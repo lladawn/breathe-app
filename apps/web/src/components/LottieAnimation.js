@@ -7,6 +7,7 @@ const LottieAnimation = ({
   scale = 1,
   speed = 1,
   delay = 0,
+  zIndex = 100,
 }) => {
   const lottieRef = useRef();
   const [shouldPlay, setShouldPlay] = useState(true);
@@ -33,7 +34,7 @@ const LottieAnimation = ({
         left: 0,
         width: "100vw",
         height: "100dvh",
-        zIndex: 100,
+        zIndex,
         pointerEvents: "none",
         overflow: "hidden",
         opacity,

@@ -16,6 +16,25 @@ import { reflectSystemPrompt } from "../utils/openAiPrompt";
 import { trackAction } from "../utils/umami";
 import { useDictation } from "../hooks/useDictation";
 
+const MicIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M6 11a6 6 0 0 0 12 0" />
+    <line x1="12" y1="17" x2="12" y2="20.5" />
+    <line x1="9" y1="20.5" x2="15" y2="20.5" />
+  </svg>
+);
+
 const MicButton = ({ recording, transcribing, onClick }) => (
   <button
     type="button"
@@ -23,12 +42,26 @@ const MicButton = ({ recording, transcribing, onClick }) => (
     disabled={transcribing}
     aria-label={recording ? "Stop recording" : "Speak your reflection"}
     title={recording ? "Tap to stop" : "Speak your reflection"}
-    className={`px-3 py-2 rounded shadow-sm transition text-lg ${recording
-      ? "bg-[#f3d9d4] animate-pulse"
-      : "bg-[#ece8e1] hover:shadow"
-      } ${transcribing ? "opacity-60 cursor-wait" : ""}`}
+    className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center shadow-sm transition ${recording
+      ? "bg-[#f3d9d4] text-[#b0564a] animate-pulse"
+      : "bg-[#ece8e1] text-[#5e5a55] hover:bg-[#e4dfd6]"
+      } ${transcribing ? "opacity-70 cursor-wait" : ""}`}
   >
-    {transcribing ? "…" : recording ? "⏺" : "🎙️"}
+    {transcribing ? (
+      <span className="flex gap-0.5">
+        {[0, 150, 300].map((d) => (
+          <span
+            key={d}
+            className="w-1 h-1 rounded-full bg-current animate-pulse"
+            style={{ animationDelay: `${d}ms` }}
+          />
+        ))}
+      </span>
+    ) : recording ? (
+      <span className="w-3 h-3 rounded-[3px] bg-current" />
+    ) : (
+      <MicIcon />
+    )}
   </button>
 );
 

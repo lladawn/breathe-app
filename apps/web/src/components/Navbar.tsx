@@ -1,7 +1,23 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { Heart } from "lucide-react";
 import FloatingLeafButton from "./FloatingLeafButton";
 import { trackAction } from "../utils/umami";
+import { AppIcon } from "../utils/appIcons";
+
+const NavLink = ({ to, icon, label, event, setMenuOpen, className = "" }) => (
+  <Link
+    to={to}
+    onClick={() => {
+      trackAction(event);
+      setMenuOpen(false);
+    }}
+    className={`flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white/50 transition ${className}`}
+  >
+    <AppIcon name={icon} size={20} />
+    <span>{label}</span>
+  </Link>
+);
 
 export const MobileNav = ({ menuOpen, setMenuOpen }) => {
   const [animate, setAnimate] = useState(false);
@@ -57,86 +73,17 @@ export const MobileNav = ({ menuOpen, setMenuOpen }) => {
               ✕
             </button>
           </div>
-          <nav className="mt-4 flex flex-col space-y-4 text-lg text-[#5e5a55] font-medium text-center">
-            <Link
-              to="/"
-              onClick={() => {
-                trackAction("Nav - Home Clicked");
-                setMenuOpen(false);
-              }}
-            >
-              🏡 Home
-            </Link>
-            <Link
-              to="/storybook"
-              onClick={() => {
-                trackAction("Nav - My Book Clicked");
-                setMenuOpen(false);
-              }}
-            >
-              📖 My Book
-            </Link>
-            <Link
-              to="/latest-breaths"
-              onClick={() => {
-                trackAction("Nav - Breaths Clicked");
-                setMenuOpen(false);
-              }}
-            >
-              🍃 Latest Breaths
-            </Link>
-            <hr className="border-t border-black opacity-10 my-6" />
-            <Link
-              to="/reflect"
-              onClick={() => {
-                trackAction("Nav - Reflect Clicked");
-                setMenuOpen(false);
-              }}
-              className={`${animate ? "animate-bounce" : ""}`}
-            >
-              📝 Reflect
-            </Link>
-            <Link
-              to="/connect"
-              onClick={() => {
-                trackAction("Nav - Connect Clicked");
-                setMenuOpen(false);
-              }}
-            // className={`${animate ? "animate-bounce" : ""}`}
-            >
-              🤝 Connect
-            </Link>
-            <Link
-              to="/saveanote"
-              onClick={() => {
-                trackAction("Nav - Save a Note Clicked");
-                setMenuOpen(false);
-              }}
-            >
-              ✍️ Save a Note
-            </Link>
-            <hr className="border-t border-black opacity-10 my-6" />
-            {/* <hr className="my-2 border-t border-[#e0ddd6] opacity-100" /> */}
-
-            <Link
-              to="/heart"
-              onClick={() => {
-                trackAction("Nav - About Author Clicked");
-                setMenuOpen(false);
-              }}
-            >
-              👩‍🦰 About the Author
-            </Link>
-            <Link
-              to="/her-echoes"
-              onClick={() => {
-                trackAction("Nav - Her Echoes Clicked");
-                setMenuOpen(false);
-              }}
-            >
-              💛 Her Echoes
-            </Link>
-            {/* <hr className="border-t border-black opacity-10 my-6" /> */}
+          <nav className="mt-2 flex flex-col space-y-0.5 text-[1.05rem] text-[#5e5a55] font-medium">
+            <NavLink to="/" icon="home" label="Home" event="Nav - Home Clicked" setMenuOpen={setMenuOpen} />
+            <NavLink to="/storybook" icon="book" label="My Book" event="Nav - My Book Clicked" setMenuOpen={setMenuOpen} />
+            <NavLink to="/latest-breaths" icon="breaths" label="Latest Breaths" event="Nav - Breaths Clicked" setMenuOpen={setMenuOpen} />
+            <hr className="border-t border-black opacity-10 my-3" />
+            <NavLink to="/reflect" icon="reflect" label="Reflect" event="Nav - Reflect Clicked" setMenuOpen={setMenuOpen} className={animate ? "animate-bounce" : ""} />
+            <NavLink to="/connect" icon="connect" label="Connect" event="Nav - Connect Clicked" setMenuOpen={setMenuOpen} />
+            <NavLink to="/saveanote" icon="note" label="Save a Note" event="Nav - Save a Note Clicked" setMenuOpen={setMenuOpen} />
+            <hr className="border-t border-black opacity-10 my-3" />
+            <NavLink to="/heart" icon="author" label="About the Author" event="Nav - About Author Clicked" setMenuOpen={setMenuOpen} />
+            <NavLink to="/her-echoes" icon="echoes" label="Her Echoes" event="Nav - Her Echoes Clicked" setMenuOpen={setMenuOpen} />
           </nav>
 
           <div className="mt-auto pt-10 text-sm text-[#a39f97] text-center">
@@ -150,9 +97,10 @@ export const MobileNav = ({ menuOpen, setMenuOpen }) => {
             // className="underline"
             // className="italic text-[#7c766f] hover:text-[#3c3a37] transition"
             >
-              Made with 🤍 by
-              <span className="italic"> </span>
-              <span className="underline">The Open Thread</span>
+              <span className="inline-flex items-center gap-1.5 justify-center">
+                Made with <Heart size={13} color="#9c5a6a" fill="#9c5a6a" aria-hidden="true" /> by
+                <span className="underline">The Open Thread</span>
+              </span>
             </Link>
           </div>
         </div>

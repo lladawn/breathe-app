@@ -421,15 +421,15 @@ const ReflectChatPage = () => {
           {/* Quiet actions, resting below the conversation */}
           <div className="flex justify-center flex-wrap gap-2 mt-4">
             <ChipButton onClick={handleSaveReflection} disabled={saving}>
-              <IconBookmark />
+              <span style={{ color: "#a9673f" }}><IconBookmark /></span>
               {saving ? "Binding the page…" : "Add to my book"}
             </ChipButton>
             <ChipButton onClick={handleStartFresh}>
-              <IconRefresh />
+              <span style={{ color: "#5d7895" }}><IconRefresh /></span>
               Begin again
             </ChipButton>
             <ChipButton onClick={handleShareWithPeers} disabled={loadingMetadata}>
-              <IconHeart />
+              <span style={{ color: "#9c5a6a" }}><IconHeart /></span>
               {loadingMetadata ? "Preparing…" : "Offer to someone"}
             </ChipButton>
           </div>
@@ -439,8 +439,8 @@ const ReflectChatPage = () => {
         <div className="flex-1 flex flex-col items-center justify-center space-y-7 py-10">
           <LottieAnimation animation={reflect} opacity={0.22} zIndex={-1} />
           <h1
-            className="text-center text-[1.9rem] sm:text-4xl text-[#3c3a37] max-w-md leading-tight tracking-[0.01em]"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            className="text-center text-[1.9rem] sm:text-4xl text-[#3c3a37] max-w-md leading-tight tracking-[0.01em] font-normal"
+            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
           >
             What happened today?
           </h1>
@@ -467,7 +467,7 @@ const ReflectChatPage = () => {
           }}
           className="inline-flex items-center gap-2 bg-[#f1ece4] hover:bg-[#e7e2db] text-[#3c3a37] font-medium px-6 py-2 rounded-full transition shadow-sm hover:shadow-md"
         >
-          <IconBookOpen />
+          <span style={{ color: "#a9673f" }}><IconBookOpen /></span>
           Back to my book
         </button>
       </div>

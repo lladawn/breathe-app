@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { List } from "lucide-react";
 import { getChapters } from "../utils/content";
 import { trackAction } from "../utils/umami";
 
@@ -30,9 +31,10 @@ const ChapterNavMenu = () => {
                         trackAction("ChapterNavMenu - Clicked");
                         setMenuOpen((prev) => !prev)
                     }}
-                    className="bg-[#ece8e1] rounded-r-full px-3 py-2 shadow hover:bg-[#e4dfd8] transition"
+                    className="bg-[#ece8e1] rounded-r-full pl-2.5 pr-3 py-2.5 shadow hover:bg-[#e4dfd8] transition"
+                    aria-label="Chapters"
                 >
-                    ☰
+                    <List size={18} color="#6e6861" strokeWidth={1.9} aria-hidden="true" />
                 </button>
             </div>
 

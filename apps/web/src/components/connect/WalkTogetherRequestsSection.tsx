@@ -7,6 +7,7 @@ import {
     declineWalkRequest,
 } from "../../functions/api";
 import { trackAction } from "../../utils/umami";
+import { AppIcon } from "../../utils/appIcons";
 
 const WalkTogetherRequestsSection = () => {
     const navigate = useNavigate();
@@ -109,8 +110,8 @@ const WalkTogetherRequestsSection = () => {
             <h2 className="text-2xl font-semibold mb-4 text-center">
                 Walk Together Requests
             </h2>
-            <p className="italic text-sm text-center text-[#6e6861] mb-4">
-                “A walk to just <span className="font-bold">be</span>.” 🌱
+            <p className="italic text-sm text-center text-[#6e6861] mb-4 inline-flex items-center gap-1.5">
+                “A walk to just <span className="font-bold">be</span>.” <AppIcon name="breaths" size={14} />
             </p>
 
             {loading && (
@@ -234,7 +235,10 @@ const WalkTogetherRequestsSection = () => {
                                                         }}
                                                         className="bg-[#ece8e1] hover:bg-[#e4dfd8] text-sm px-4 py-1 rounded-full shadow-sm text-[#5e5a55] transition"
                                                     >
-                                                        🚶 Continue Walk
+                                                        <span className="inline-flex items-center gap-1.5">
+                                                            <AppIcon name="walk" size={15} />
+                                                            Continue Walk
+                                                        </span>
                                                     </button>
                                                 </div>
                                             </li>
@@ -292,14 +296,24 @@ const WalkTogetherRequestsSection = () => {
                                                         disabled={isAccepting || isDeclining}
                                                         className="bg-[#e4dfd8] hover:bg-[#ddd8ce] text-[#5e5a55] text-sm px-4 py-1 rounded-full shadow-sm transition disabled:opacity-70 disabled:cursor-not-allowed"
                                                     >
-                                                        {isAccepting ? "Walking..." : "🚶 Walk"}
+                                                        {isAccepting ? "Walking..." : (
+                                                            <span className="inline-flex items-center gap-1.5">
+                                                                <AppIcon name="walk" size={15} />
+                                                                Walk
+                                                            </span>
+                                                        )}
                                                     </button>
                                                     <button
                                                         onClick={() => handleDecline(req)}
                                                         disabled={isAccepting || isDeclining}
                                                         className="bg-[#e8e4dc] hover:bg-[#e4dfd8] text-[#5e5a55] text-sm px-4 py-1 rounded-full shadow-sm transition disabled:opacity-70 disabled:cursor-not-allowed"
                                                     >
-                                                        {isDeclining ? "Updating..." : "🕊️ Maybe Later"}
+                                                        {isDeclining ? "Updating..." : (
+                                                            <span className="inline-flex items-center gap-1.5">
+                                                                <AppIcon name="echoes" size={15} />
+                                                                Maybe Later
+                                                            </span>
+                                                        )}
                                                     </button>
                                                 </div>
                                             </li>

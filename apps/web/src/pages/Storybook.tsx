@@ -18,6 +18,7 @@ import {
   BookPage,
 } from "../utils/book";
 import BookLeaf from "../components/BookLeaf";
+import { Wind, Leaf, Feather } from "lucide-react";
 import { useSwipe } from "../hooks/useSwipe";
 import ChapterNavMenu from "../components/ChapterNavMenu";
 import LottieAnimation from "../components/LottieAnimation";
@@ -72,9 +73,13 @@ export default function Storybook() {
           trackAction("Storybook - showAnimation clicked");
           setShowAnimation((prev) => !prev);
         }}
-        className="fixed bottom-4 right-4 z-[200] bg-white/70 backdrop-blur-md border border-[#e4dfd8] px-4 py-2 rounded-full text-sm shadow hover:bg-white transition"
+        className="fixed bottom-4 right-4 z-[200] inline-flex items-center gap-2 bg-white/70 backdrop-blur-md border border-[#e4dfd8] px-4 py-2 rounded-full text-sm shadow hover:bg-white transition"
       >
-        {showAnimation ? "🌪 Hold the breeze" : "🍂 Let it flow"}
+        {showAnimation ? (
+          <><Wind size={15} color="#5d7895" strokeWidth={1.9} aria-hidden="true" /> Hold the breeze</>
+        ) : (
+          <><Leaf size={15} color="#5f8059" strokeWidth={1.9} aria-hidden="true" /> Let it flow</>
+        )}
       </button>
 
       {/* The prologue's chapter menu only makes sense before the book begins */}
@@ -173,8 +178,9 @@ function PersonalBook({ pages: initialPages, navigate, scrollTop }: any) {
             trackAction("Book - Write today's page");
             navigate("/reflect");
           }}
+          className="inline-flex items-center gap-2"
         >
-          ✍️ Write today’s page
+          <Feather size={16} strokeWidth={1.9} aria-hidden="true" /> Write today’s page
         </Button>
       </div>
 

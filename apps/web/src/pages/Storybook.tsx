@@ -18,6 +18,8 @@ import {
   BookPage,
 } from "../utils/book";
 import BookLeaf from "../components/BookLeaf";
+import { Wind, Leaf, Feather } from "lucide-react";
+import { useSwipe } from "../hooks/useSwipe";
 import ChapterNavMenu from "../components/ChapterNavMenu";
 import LottieAnimation from "../components/LottieAnimation";
 import fallingLeaves from "../assets/animations/falling-leaves.json";
@@ -71,9 +73,13 @@ export default function Storybook() {
           trackAction("Storybook - showAnimation clicked");
           setShowAnimation((prev) => !prev);
         }}
-        className="fixed bottom-4 right-4 z-[200] bg-white/70 backdrop-blur-md border border-[#e4dfd8] px-4 py-2 rounded-full text-sm shadow hover:bg-white transition"
+        className="fixed bottom-4 right-4 z-[200] inline-flex items-center gap-2 bg-white/70 backdrop-blur-md border border-[#e4dfd8] px-4 py-2 rounded-full text-sm shadow hover:bg-white transition"
       >
-        {showAnimation ? "🌪 Hold the breeze" : "🍂 Let it flow"}
+        {showAnimation ? (
+          <><Wind size={15} color="#5d7895" strokeWidth={1.9} aria-hidden="true" /> Hold the breeze</>
+        ) : (
+          <><Leaf size={15} color="#5f8059" strokeWidth={1.9} aria-hidden="true" /> Let it flow</>
+        )}
       </button>
 
       {/* The prologue's chapter menu only makes sense before the book begins */}
@@ -132,6 +138,8 @@ function PersonalBook({ pages: initialPages, navigate, scrollTop }: any) {
     setIdx(target);
   };
 
+  const swipe = useSwipe(() => go(1), () => go(-1));
+
   const page = pages[idx];
   if (!page) return null;
 
@@ -170,8 +178,9 @@ function PersonalBook({ pages: initialPages, navigate, scrollTop }: any) {
             trackAction("Book - Write today's page");
             navigate("/reflect");
           }}
+          className="inline-flex items-center gap-2"
         >
-          ✍️ Write today’s page
+          <Feather size={16} strokeWidth={1.9} aria-hidden="true" /> Write today’s page
         </Button>
       </div>
 
@@ -194,7 +203,7 @@ function PersonalBook({ pages: initialPages, navigate, scrollTop }: any) {
         {begun ? ` · ${begun}` : ""}
       </p>
 
-      <div className="w-full flex justify-center" style={{ perspective: 1500 }}>
+      <div className="w-full flex justify-center" style={{ perspective: 1500 }} {...swipe}>
           <motion.div
             key={page.id}
             custom={dir.current}
@@ -275,6 +284,8 @@ function Prologue({ navigate, scrollTop }: any) {
     goTo(0, -1);
   };
 
+  const swipe = useSwipe(next, back);
+
   const footer = (
     <div className="flex flex-col gap-4">
       <div className="text-center">
@@ -311,7 +322,7 @@ function Prologue({ navigate, scrollTop }: any) {
         )}
       </div>
 
-      <div className="w-full flex justify-center" style={{ perspective: 1500 }}>
+      <div className="w-full flex justify-center" style={{ perspective: 1500 }} {...swipe}>
           <motion.div
             key={chapter.id}
             custom={dir.current}

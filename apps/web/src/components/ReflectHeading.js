@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 
-export const ReflectHeading = () => {
+export const ReflectHeading = ({ compact = false, showQuote = true }) => {
   const quotes = [
     "“The quieter you become, the more you hear.”",
     "“A breath. A thought. That’s enough to begin.”",
@@ -58,24 +58,30 @@ export const ReflectHeading = () => {
     //   </span>
     // </h2>
     <h2
-      className="flex-1 w-full text-3xl sm:text-4xl 
-    font-serif font-semibold text-center text-[#3c3a37] l
-    eading-snug relative tracking-wide mb-4"
+      className={`flex-1 w-full font-serif text-center text-[#3c3a37] leading-snug relative tracking-wide ${
+        compact
+          ? "text-lg sm:text-xl font-medium text-[#8c8371] mb-1"
+          : "text-3xl sm:text-4xl font-semibold mb-4"
+      }`}
     >
       Reflect
-      <br className="sm:hidden" />
-      <div className="mt-1 h-6 sm:h-7 relative">
-        {quotes.map((quote, i) => (
-          <span
-            key={i}
-            className={`absolute left-0 right-0 transition-opacity duration-1000 ease-in-out text-base font-normal italic text-[#7c766f] tracking-wide my-1 ${
-              i === quoteIndex ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            {quote}
-          </span>
-        ))}
-      </div>
+      {showQuote && (
+        <>
+          <br className="sm:hidden" />
+          <div className="mt-1 h-6 sm:h-7 relative">
+            {quotes.map((quote, i) => (
+              <span
+                key={i}
+                className={`absolute left-0 right-0 transition-opacity duration-1000 ease-in-out text-base font-normal italic text-[#7c766f] tracking-wide my-1 ${
+                  i === quoteIndex ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                {quote}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
     </h2>
   );
 };

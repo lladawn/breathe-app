@@ -16,6 +16,25 @@ import { reflectSystemPrompt } from "../utils/openAiPrompt";
 import { trackAction } from "../utils/umami";
 import { useDictation } from "../hooks/useDictation";
 
+const MicIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M6 11a6 6 0 0 0 12 0" />
+    <line x1="12" y1="17" x2="12" y2="20.5" />
+    <line x1="9" y1="20.5" x2="15" y2="20.5" />
+  </svg>
+);
+
 const MicButton = ({ recording, transcribing, onClick }) => (
   <button
     type="button"
@@ -23,20 +42,135 @@ const MicButton = ({ recording, transcribing, onClick }) => (
     disabled={transcribing}
     aria-label={recording ? "Stop recording" : "Speak your reflection"}
     title={recording ? "Tap to stop" : "Speak your reflection"}
-    className={`px-3 py-2 rounded shadow-sm transition text-lg ${recording
-      ? "bg-[#f3d9d4] animate-pulse"
-      : "bg-[#ece8e1] hover:shadow"
-      } ${transcribing ? "opacity-60 cursor-wait" : ""}`}
+    className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center shadow-sm transition ${recording
+      ? "bg-[#f3d9d4] text-[#b0564a] animate-pulse"
+      : "bg-[#ece8e1] text-[#5e5a55] hover:bg-[#e4dfd6]"
+      } ${transcribing ? "opacity-70 cursor-wait" : ""}`}
   >
-    {transcribing ? "…" : recording ? "⏺" : "🎙️"}
+    {transcribing ? (
+      <span className="flex gap-0.5">
+        {[0, 150, 300].map((d) => (
+          <span
+            key={d}
+            className="w-1 h-1 rounded-full bg-current animate-pulse"
+            style={{ animationDelay: `${d}ms` }}
+          />
+        ))}
+      </span>
+    ) : recording ? (
+      <span className="w-3 h-3 rounded-[3px] bg-current" />
+    ) : (
+      <MicIcon />
+    )}
+  </button>
+);
+
+const ChipButton = ({ onClick, disabled = false, children }) => (
+  <button
+    onClick={onClick}
+    disabled={disabled}
+    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs rounded-full border border-[#e2d8c5] bg-[#faf7f0] text-[#6e6861] hover:bg-[#f2ede2] hover:text-[#3c3a37] shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+  >
+    {children}
   </button>
 );
 
 const DictationStatus = ({ recording, transcribing, error }) => {
   if (error) return <p className="text-xs text-[#b06a5f] mt-1">{error}</p>;
   if (transcribing) return <p className="text-xs text-[#8c8371] italic mt-1">Listening back…</p>;
-  if (recording) return <p className="text-xs text-[#8c8371] italic mt-1">Recording… tap ⏺ when you're done.</p>;
+  if (recording) return <p className="text-xs text-[#8c8371] italic mt-1">Recording… tap to stop when you're done.</p>;
   return null;
+};
+
+// ── Small line icons (same rounded style as the mic) ──────────────────────
+const iconProps = {
+  width: 15,
+  height: 15,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+const IconBookmark = () => (
+  <svg {...iconProps}><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+);
+const IconRefresh = () => (
+  <svg {...iconProps}>
+    <polyline points="1 4 1 10 7 10" />
+    <path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10" />
+  </svg>
+);
+const IconHeart = () => (
+  <svg {...iconProps}><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 1 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z" /></svg>
+);
+const IconBookOpen = () => (
+  <svg {...iconProps}>
+    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+  </svg>
+);
+const SendIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <line x1="12" y1="20" x2="12" y2="5" />
+    <polyline points="6 11 12 5 18 11" />
+  </svg>
+);
+
+// ── Composer: a growing textarea with a tidy toolbar below ────────────────
+const Composer = ({ value, onChange, onSend, loading, placeholder, dictation, big = false }: any) => {
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = taRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [value]);
+
+  return (
+    <div className="rounded-2xl border border-[#e4dcc9] bg-white/70 px-3.5 pt-3 pb-2 shadow-sm focus-within:ring-2 focus-within:ring-[#e0d6bf] transition">
+      <textarea
+        ref={taRef}
+        rows={1}
+        value={value}
+        placeholder={placeholder}
+        onChange={onChange}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            if (!loading && value.trim()) onSend();
+          }
+        }}
+        className={`w-full resize-none bg-transparent outline-none placeholder-[#a89f8c] leading-relaxed max-h-40 ${big ? "text-base" : "text-[0.95rem]"}`}
+      />
+      <div className="flex items-center justify-between mt-1.5">
+        {dictation.supported ? (
+          <MicButton
+            recording={dictation.recording}
+            transcribing={dictation.transcribing}
+            onClick={dictation.toggle}
+          />
+        ) : (
+          <span />
+        )}
+        <button
+          onClick={onSend}
+          disabled={loading || !value.trim()}
+          aria-label="Reflect"
+          className="inline-flex items-center gap-1.5 bg-[#3c3a37] text-[#f8f4ef] pl-4 pr-3.5 py-2 rounded-full text-sm font-medium hover:bg-[#2e2c2a] transition shadow-sm disabled:opacity-40"
+        >
+          Reflect <SendIcon />
+        </button>
+      </div>
+      <DictationStatus
+        recording={dictation.recording}
+        transcribing={dictation.transcribing}
+        error={dictation.error}
+      />
+    </div>
+  );
 };
 
 const ReflectChatPage = () => {
@@ -211,154 +345,116 @@ const ReflectChatPage = () => {
   };
 
   return (
-    <div className="flex flex-col max-w-2xl mx-auto px-2">
-      {/* Top Buttons */}
-      <div className="flex flex-col justify-between items-center mb-4 flex-wrap gap-4">
-        <ReflectHeading />
-        {hasStarted && (
-          <div className="flex gap-2 mt-2">
-            <button
-              onClick={handleSaveReflection}
-              disabled={saving}
-              // className={`px-1 py-1 text-sm rounded-lg border border-[#ddd] bg-white text-gray-600 hover:bg-[#f9f7f3] shadow-sm transition ${saving ? "opacity-50 cursor-not-allowed" : ""
-              //   }`}
-              className={`px-2 py-1.5 text-sm rounded-md 
-                border border-[#dcd6cd] bg-[#f9f7f3] 
-                text-[#3c3a37] hover:bg-[#f0ece6] shadow-sm transition
-                ${saving ? "opacity-50 cursor-not-allowed" : ""}
-                `}
-            >
-              {saving ? "Binding the page..." : "📖 Add this to my book"}
-            </button>
-            <button
-              onClick={handleStartFresh}
-              // className="px-1 py-1 text-sm rounded-lg border border-[#ddd] bg-white text-gray-600 hover:bg-[#f9f7f3] shadow-sm transition"
-              className={`px-2 py-1.5 text-sm rounded-md 
-                border border-[#dcd6cd] bg-[#f9f7f3] 
-                text-[#3c3a37] hover:bg-[#f0ece6] shadow-sm transition
-                `}
-            >
-              🔄 Begin again, gently
-            </button>
-            <button
-              onClick={handleShareWithPeers}
-              disabled={loadingMetadata}
-              // className="px-1 py-1 text-sm rounded-lg border border-[#ddd] bg-white text-gray-600 hover:bg-[#f9f7f3] shadow-sm transition"
-              className={`px-2 py-1.5 text-sm rounded-md 
-                border border-[#dcd6cd] bg-[#f9f7f3] 
-                text-[#3c3a37] hover:bg-[#f0ece6] shadow-sm transition
-                `}
-            // ${bounceIndex === 1 ? "animate-breathe" : ""}
-            >
-              {loadingMetadata ? "Loading metadata..." : "🤝 Offer this to someone"}
-            </button>
-          </div>
-        )}
+    <div className="flex flex-col w-full max-w-2xl mx-auto px-4 sm:px-5">
+      {/* Heading — loud in the empty state, quiet once you're writing.
+          mt clears the fixed floating-leaf button at top-center. */}
+      <div className="flex flex-col items-center mt-16 sm:mt-10 mb-4">
+        <ReflectHeading compact={hasStarted} showQuote={!hasStarted} />
       </div>
 
       {/* Conditional Content */}
       {hasStarted ? (
         <>
-          {/* Chat Container */}
-          <div className="flex-1 flex flex-col border rounded-lg bg-white shadow-sm overflow-hidden">
+          {/* Chat Container — a quiet conversation on paper */}
+          <LottieAnimation animation={reflecting} opacity={0.16} scale={1} zIndex={-1} />
+          <div className="flex-1 flex flex-col rounded-2xl bg-[#fdfbf5] border border-[#e9e0cd] shadow-[0_12px_34px_-20px_rgba(60,50,35,0.35)] overflow-hidden">
             {/* Scrollable Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 max-h-[45vh]">
-              {messages.map((msg, idx) => (
-                <div
-                  key={idx}
-                  className={`max-w-[75%] px-4 py-2 rounded-xl text-sm whitespace-pre-line ${msg.role === "user"
-                    ? "bg-[#ece8e1] ml-auto text-right"
-                    : "bg-white text-left"
-                    }`}
-                >
-                  {msg.content}
-                </div>
-              ))}
+            <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5 max-h-[46vh] scrollbar-hide">
+              {messages.map((msg, idx) =>
+                msg.role === "user" ? (
+                  <div
+                    key={idx}
+                    className="max-w-[78%] ml-auto rounded-2xl rounded-br-md bg-[#efe9dc] text-[#3c3a37] px-4 py-2.5 text-[0.95rem] leading-relaxed whitespace-pre-line shadow-sm"
+                  >
+                    {msg.content}
+                  </div>
+                ) : (
+                  <div
+                    key={idx}
+                    className="max-w-[88%] mr-auto border-l-2 border-[#ddd0b3] pl-4 font-serif italic text-[1.05rem] leading-[1.75] text-[#4a463f]"
+                  >
+                    {msg.content
+                      .split("\n")
+                      .filter((line) => line.trim() !== "")
+                      .map((line, i) => {
+                        const isNewest = idx === messages.length - 1;
+                        return (
+                          <p
+                            key={i}
+                            className={`${i > 0 ? "mt-2" : ""} ${isNewest ? "animate-fade-in" : ""}`}
+                            style={isNewest ? { animationDelay: `${i * 0.45}s`, animationFillMode: "both" } : undefined}
+                          >
+                            {line}
+                          </p>
+                        );
+                      })}
+                  </div>
+                )
+              )}
               {loading && (
-                <div className="text-sm text-gray-400 italic">
-                  AI is reflecting…
+                <div className="flex items-center gap-1.5 pl-1" aria-label="reflecting">
+                  {[0, 200, 400].map((d) => (
+                    <span
+                      key={d}
+                      className="w-1.5 h-1.5 rounded-full bg-[#c9bfa8] animate-pulse"
+                      style={{ animationDelay: `${d}ms` }}
+                    />
+                  ))}
                 </div>
               )}
               <div ref={endRef} />
             </div>
 
             {/* Input Field */}
-            <div className="flex flex-col border-t p-4 bg-[#f9f7f3]">
-              <div className="flex gap-2 items-center">
-                <input
-                  type="text"
-                  placeholder="Keep sharing here, softly..."
-                  value={input}
-                  onChange={(e) => handleInputChange(e)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !loading) handleSend();
-                  }}
-                  className="flex-1 border px-4 py-2 rounded"
-                />
-                {dictation.supported && (
-                  <MicButton
-                    recording={dictation.recording}
-                    transcribing={dictation.transcribing}
-                    onClick={dictation.toggle}
-                  />
-                )}
-                <button
-                  onClick={handleSend}
-                  disabled={loading}
-                  className="bg-[#ece8e1] px-4 py-2 rounded shadow-sm hover:shadow"
-                >
-                  Reflect
-                </button>
-                <LottieAnimation animation={reflecting} opacity={0.2} scale={1} />
-              </div>
-              <DictationStatus
-                recording={dictation.recording}
-                transcribing={dictation.transcribing}
-                error={dictation.error}
+            <div className="border-t border-[#eee5d3] px-3 py-3 bg-[#f8f5ee]">
+              <Composer
+                value={input}
+                onChange={handleInputChange}
+                onSend={handleSend}
+                loading={loading}
+                placeholder="Keep sharing here, softly…"
+                dictation={dictation}
               />
             </div>
+          </div>
+
+          {/* Quiet actions, resting below the conversation */}
+          <div className="flex justify-center flex-wrap gap-2 mt-4">
+            <ChipButton onClick={handleSaveReflection} disabled={saving}>
+              <span style={{ color: "#a9673f" }}><IconBookmark /></span>
+              {saving ? "Binding the page…" : "Add to my book"}
+            </ChipButton>
+            <ChipButton onClick={handleStartFresh}>
+              <span style={{ color: "#5d7895" }}><IconRefresh /></span>
+              Begin again
+            </ChipButton>
+            <ChipButton onClick={handleShareWithPeers} disabled={loadingMetadata}>
+              <span style={{ color: "#9c5a6a" }}><IconHeart /></span>
+              {loadingMetadata ? "Preparing…" : "Offer to someone"}
+            </ChipButton>
           </div>
         </>
       ) : (
         // Welcome Section
-        <div className="flex-1 flex flex-col items-center justify-center space-y-6 py-8">
-          <div className="text-center text-gray-600 italic text-lg max-w-md">
+        <div className="flex-1 flex flex-col items-center justify-center space-y-7 py-10">
+          <LottieAnimation animation={reflect} opacity={0.22} zIndex={-1} />
+          <h1
+            className="text-center text-[1.9rem] sm:text-4xl text-[#3c3a37] max-w-md leading-tight tracking-[0.01em] font-normal"
+            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+          >
             What happened today?
-          </div>
-          <div className="w-full max-w-md flex flex-col gap-2">
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="text"
-                placeholder="Tell it what happened today…"
-                value={input}
-                onChange={(e) => handleInputChange(e)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !loading) handleSend();
-                }}
-                className="flex-1 border px-4 py-2 rounded text-base focus:outline-none focus:ring-2 focus:ring-[#d4cec5] transition"
-              />
-              {dictation.supported && (
-                <MicButton
-                  recording={dictation.recording}
-                  transcribing={dictation.transcribing}
-                  onClick={dictation.toggle}
-                />
-              )}
-              <button
-                onClick={handleSend}
-                disabled={loading}
-                className="bg-[#ece8e1] px-4 py-2 rounded shadow-sm hover:shadow text-base transition"
-              >
-                Reflect
-              </button>
-            </div>
-            <DictationStatus
-              recording={dictation.recording}
-              transcribing={dictation.transcribing}
-              error={dictation.error}
+          </h1>
+          <div className="w-full max-w-md">
+            <Composer
+              big
+              value={input}
+              onChange={handleInputChange}
+              onSend={handleSend}
+              loading={loading}
+              placeholder="Tell it what happened today…"
+              dictation={dictation}
             />
           </div>
-          <LottieAnimation animation={reflect} opacity={0.3} />
         </div>
       )}
 
@@ -369,9 +465,10 @@ const ReflectChatPage = () => {
             trackAction("Reflect - Back to Book");
             navigate("/storybook");
           }}
-          className="bg-[#f1ece4] hover:bg-[#e7e2db] text-[#3c3a37] font-medium px-6 py-2 rounded-md transition shadow-sm hover:shadow-md"
+          className="inline-flex items-center gap-2 bg-[#f1ece4] hover:bg-[#e7e2db] text-[#3c3a37] font-medium px-6 py-2 rounded-full transition shadow-sm hover:shadow-md"
         >
-          👈 Back to my book
+          <span style={{ color: "#a9673f" }}><IconBookOpen /></span>
+          Back to my book
         </button>
       </div>
 

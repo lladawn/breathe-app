@@ -48,10 +48,11 @@ export function useDictation(onText: (text: string) => void): Dictation {
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const supported =
-    typeof navigator !== "undefined" &&
-    !!navigator.mediaDevices?.getUserMedia &&
-    typeof MediaRecorder !== "undefined";
+  // Show the button whenever the browser can record at all. The actual mic
+  // gate (a secure https/localhost origin) is checked at record time, so on an
+  // insecure origin the button still appears and explains itself rather than
+  // silently vanishing.
+  const supported = typeof MediaRecorder !== "undefined";
 
   const cleanupStream = () => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -72,6 +73,10 @@ export function useDictation(onText: (text: string) => void): Dictation {
     setError(null);
     if (!supported) {
       setError("Voice isn't supported in this browser.");
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError("Voice needs a secure (https) link — it won't work over a local IP.");
       return;
     }
 

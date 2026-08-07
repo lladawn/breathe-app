@@ -3,6 +3,7 @@ import { sendMoment, sendWalkRequest } from "../../functions/api";
 import { useNavigate } from "react-router-dom";
 import { trackAction } from "../../utils/umami";
 import { getRandomPastelColor } from "../../utils";
+import { AppIcon } from "../../utils/appIcons";
 
 const PeerReflectionsSection = ({
     peerReflections,
@@ -138,8 +139,8 @@ const PeerReflectionsSection = ({
                 <h2 className="text-2xl font-semibold mb-4 text-center">
                     Peer Reflections
                 </h2>
-                <p className="italic text-sm text-center text-[#6e6861] mb-4">
-                    “We breathe together.” 🌱
+                <p className="italic text-sm text-center text-[#6e6861] mb-4 inline-flex items-center gap-1.5">
+                    “We breathe together.” <AppIcon name="breaths" size={14} />
                 </p>
                 {loadingPeerReflections ? (
                     <p className="italic text-gray-500">Loading...</p>
@@ -198,7 +199,7 @@ const PeerReflectionsSection = ({
                                     </div>
 
                                     {/* Buttons */}
-                                    <div className="flex justify-center gap-2">
+                                    <div className="grid grid-cols-3 gap-2 w-full">
                                         <button
                                             onClick={() => {
                                                 trackAction(`Peer Reflections - 🤝 Relate`)
@@ -207,9 +208,10 @@ const PeerReflectionsSection = ({
                                                 setMomentMessage("");
                                                 setShowMomentModal(true);
                                             }}
-                                            className="bg-[#ece8e1] hover:bg-[#e4dfd8] text-sm px-4 py-1 rounded-full shadow-sm transition"
+                                            className="min-w-0 inline-flex items-center justify-center gap-1.5 bg-[#e9eef1] hover:bg-[#dde7eb] text-[#557181] text-xs sm:text-sm leading-tight text-center px-2 py-2 rounded-full shadow-sm transition"
                                         >
-                                            🤝 Relate
+                                            <span className="shrink-0"><AppIcon name="offer" size={15} /></span>
+                                            Relate
                                         </button>
                                         <button
                                             onClick={() => {
@@ -219,9 +221,10 @@ const PeerReflectionsSection = ({
                                                 setMomentMessage("");
                                                 setShowMomentModal(true);
                                             }}
-                                            className="bg-[#ece8e1] hover:bg-[#e4dfd8] text-sm px-4 py-1 rounded-full shadow-sm transition"
+                                            className="min-w-0 inline-flex items-center justify-center gap-1.5 bg-[#f4e7e8] hover:bg-[#eedcde] text-[#985f6d] text-xs sm:text-sm leading-tight text-center px-2 py-2 rounded-full shadow-sm transition"
                                         >
-                                            💛 Send Warmth
+                                            <span className="shrink-0"><AppIcon name="warmth" size={15} /></span>
+                                            Send Warmth
                                         </button>
                                         <button
                                             onClick={() => {
@@ -230,9 +233,10 @@ const PeerReflectionsSection = ({
                                                 setWalkMessage("");
                                                 setShowWalkModal(true);
                                             }}
-                                            className="bg-[#ece8e1] hover:bg-[#e4dfd8] text-sm px-4 py-1 rounded-full shadow-sm transition"
+                                            className="min-w-0 inline-flex items-center justify-center gap-1.5 bg-[#e7efe4] hover:bg-[#dce9d8] text-[#5f8059] text-xs sm:text-sm leading-tight text-center px-2 py-2 rounded-full shadow-sm transition"
                                         >
-                                            🌿 Walk Together
+                                            <span className="shrink-0"><AppIcon name="walk" size={15} /></span>
+                                            Walk Together
                                         </button>
                                     </div>
                                 </div>
@@ -244,9 +248,13 @@ const PeerReflectionsSection = ({
                 {/* Moment Modal */}
                 {showMomentModal && (
                     <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-                        <div className="bg-white rounded-lg p-6 max-w-md w-full shadow-lg">
-                            <h2 className="text-xl font-semibold mb-4 text-center">
-                                {momentType === "warmth" ? "💛 Send Warmth" : "🤝 Send Relate"}
+                        <div className={`rounded-2xl p-6 max-w-md w-full shadow-lg border ${momentType === "warmth"
+                            ? "bg-[#f4e7e8] border-[#eedcde]"
+                            : "bg-[#e9eef1] border-[#dde7eb]"
+                            }`}>
+                            <h2 className="text-xl font-semibold mb-4 text-center inline-flex items-center gap-2">
+                                <AppIcon name={momentType === "warmth" ? "warmth" : "offer"} size={19} />
+                                {momentType === "warmth" ? "Send Warmth" : "Send Relate"}
                             </h2>
                             <textarea
                                 value={momentMessage}
@@ -277,7 +285,10 @@ const PeerReflectionsSection = ({
                                         handleSendMoment(selectedMomentReflection, momentType, momentMessage);
                                     }}
                                     disabled={sendingMoment}
-                                    className="px-4 py-2 text-sm rounded bg-[#ece8e1] hover:bg-[#e4dfd8] transition"
+                                    className={`px-4 py-2 text-sm rounded transition ${momentType === "warmth"
+                                        ? "bg-[#eedcde] hover:bg-[#e6cdd0] text-[#985f6d]"
+                                        : "bg-[#dde7eb] hover:bg-[#cfdee3] text-[#557181]"
+                                        }`}
                                 >
                                     {sendingMoment ? "Sending..." : "Send"}
                                 </button>
@@ -289,9 +300,10 @@ const PeerReflectionsSection = ({
                 {/* Walk Together Modal */}
                 {showWalkModal && (
                     <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-                        <div className="bg-white rounded-lg p-6 max-w-md w-full shadow-lg">
-                            <h2 className="text-xl font-semibold mb-4 text-center">
-                                🌿 Walk Together
+                        <div className="bg-[#e7efe4] border border-[#dce9d8] rounded-2xl p-6 max-w-md w-full shadow-lg">
+                            <h2 className="text-xl font-semibold mb-4 text-center inline-flex items-center gap-2">
+                                <AppIcon name="walk" size={19} />
+                                Walk Together
                             </h2>
                             <p className="text-sm text-gray-600 mb-4 text-center">
                                 Send a walk request to the author of this reflection.
@@ -318,7 +330,7 @@ const PeerReflectionsSection = ({
                                         handleSendWalkRequest(selectedWalkReflection, walkMessage);
                                     }}
                                     disabled={sendingWalkRequest}
-                                    className="px-4 py-2 text-sm rounded bg-[#ece8e1] hover:bg-[#e4dfd8] transition"
+                                    className="px-4 py-2 text-sm rounded bg-[#dce9d8] hover:bg-[#cfe2ca] text-[#5f8059] transition"
                                 >
                                     {sendingWalkRequest ? "Sending..." : "Send Walk Request"}
                                 </button>
